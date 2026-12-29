@@ -1,0 +1,219 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Road to Million</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;padding:12px;
+ background:#06143b;color:white;
+ font-family:Georgia,serif
+}
+.container{max-width:760px;margin:auto}
+.poster{
+ position:relative;width:100%;
+ aspect-ratio:2/3;overflow:hidden
+}
+.poster img{
+ position:absolute;width:100%;height:100%;
+ object-fit:fill
+}
+.wins{
+ position:absolute;left:2.6%;top:31.6%;
+ width:43%;height:53.4%;
+ padding:1%;
+ display:flex;flex-direction:column;
+ justify-content:space-around;
+ background:#06143bf5;
+ border:2px solid #edc12e;
+ border-radius:12px
+}
+.win{
+ display:flex;align-items:center;
+ gap:4px;min-height:4.7%;
+ border-bottom:1px solid #34466d;
+ font-size:clamp(9px,2vw,16px);
+ font-weight:bold
+}
+.win input{
+ width:clamp(17px,3.7vw,27px);
+ height:clamp(17px,3.7vw,27px);
+ accent-color:#70ff35;
+ cursor:pointer
+}
+.status{
+ margin-left:auto;
+ font:clamp(6px,1.3vw,11px) Arial;
+ white-space:nowrap
+}
+.win input:checked~.status{color:#70ff35}
+.progress{
+ position:absolute;left:46.5%;top:51.1%;
+ width:51%;height:12.9%;
+ background:#06143bf5;
+ border:2px solid #edc12e;
+ border-radius:12px;
+ display:flex;flex-direction:column;
+ align-items:center;justify-content:center
+}
+.heading{color:#ffda3e;font-weight:bold;
+ font-size:clamp(12px,3vw,24px)}
+.count{font:bold clamp(25px,7vw,52px) Arial}
+.bar{width:95%;height:15px;
+ border:2px solid #edc12e;
+ border-radius:20px;overflow:hidden}
+.fill{height:100%;width:0%;
+ background:linear-gradient(90deg,#ffe34b,#f3a500);
+ transition:.3s}
+.balances{
+ position:absolute;left:46.5%;top:65.7%;
+ width:51%;height:11.2%;
+ display:grid;grid-template-columns:1fr 1fr;gap:2%
+}
+.balance{
+ background:#06143bf5;
+ border:2px solid #edc12e;
+ border-radius:12px;
+ display:flex;flex-direction:column;
+ justify-content:center;align-items:center;
+ min-width:0
+}
+.balance h3{font-size:clamp(9px,2vw,16px)}
+.amount{color:#ffda35;
+ font:bold clamp(18px,5vw,40px) Arial;
+ overflow-wrap:anywhere}
+.tagline{
+ position:absolute;top:78.5%;left:46.5%;
+ width:51%;height:5.7%;
+ display:flex;align-items:center;justify-content:center;
+ text-align:center;color:#ffda35;
+ font-weight:bold;font-size:clamp(9px,2.4vw,20px)
+}
+button{
+ background:#10265f;color:white;
+ border:1px solid #edc12e;
+ border-radius:20px;padding:12px 20px;
+ cursor:pointer;font-weight:bold
+}
+.controls{text-align:center;margin:15px}
+</style>
+</head>
+
+<body>
+<div class="container">
+<div class="poster">
+
+<img src="poster.png" alt="Paul Mwazha poster">
+
+<div class="wins" id="wins"></div>
+
+<div class="progress">
+ <div class="heading">YOUR LIVE PROGRESS</div>
+ <div class="count" id="count">0 / 20 WINS</div>
+ <div class="bar"><div class="fill" id="fill"></div></div>
+</div>
+
+<div class="balances">
+ <div class="balance">
+  <h3>USD BALANCE</h3>
+  <div class="amount" id="usd">$10</div>
+ </div>
+ <div class="balance">
+  <h3>INR BALANCE</h3>
+  <div class="amount" id="inr">₹1,000</div>
+ </div>
+</div>
+
+<div class="tagline">
+ MUZITA RAJESU WAKATUMA<br>
+ PAUL MWAZHA WEAFRICAA
+</div>
+
+</div>
+
+<div class="controls">
+ <button onclick="resetTracker()">RESET TO ZERO</button>
+</div>
+</div>
+
+<script>
+const TOTAL=20;
+const START_USD=10;
+const START_INR=1000;
+const KEY="paulMwazhaWins";
+
+let wins=Array(TOTAL).fill(false);
+
+try{
+ const saved=JSON.parse(localStorage.getItem(KEY));
+ if(Array.isArray(saved)&&saved.length===TOTAL)
+ wins=saved.map(Boolean);
+}catch(e){}
+
+const container=document.getElementById("wins");
+
+for(let i=0;i<TOTAL;i++){
+ const row=document.createElement("label");
+ row.className="win";
+
+ const checkbox=document.createElement("input");
+ checkbox.type="checkbox";
+ checkbox.checked=wins[i];
+
+ checkbox.addEventListener("change",()=>{
+  wins[i]=checkbox.checked;
+  updateTracker();
+ });
+
+ const name=document.createElement("span");
+ name.textContent="WIN "+(i+1);
+
+ const status=document.createElement("span");
+ status.className="status";
+ status.textContent=wins[i]?"COMPLETED":"PENDING";
+
+ row.append(checkbox,name,status);
+ container.appendChild(row);
+}
+
+function updateTracker(){
+ const completed=wins.filter(Boolean).length;
+
+ document.getElementById("count").textContent=
+ completed+" / 20 WINS";
+
+ document.getElementById("fill").style.width=
+ (completed/TOTAL*100)+"%";
+
+ document.getElementById("usd").textContent=
+ "$"+(START_USD*2**completed).toLocaleString("en-US");
+
+ document.getElementById("inr").textContent=
+ "₹"+(START_INR*2**completed).toLocaleString("en-IN");
+
+ const rows=container.querySelectorAll(".win");
+
+ wins.forEach((v,i)=>{
+  rows[i].querySelector(".status").textContent=
+  v?"COMPLETED":"PENDING";
+ });
+
+ localStorage.setItem(KEY,JSON.stringify(wins));
+}
+
+function resetTracker(){
+ wins=Array(TOTAL).fill(false);
+ container.querySelectorAll("input").forEach(box=>{
+  box.checked=false;
+ });
+ updateTracker();
+}
+
+updateTracker();
+</script>
+</body>
+</html>
